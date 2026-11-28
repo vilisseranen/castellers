@@ -122,6 +122,8 @@
     "dues_reminder_interac": "Tu peux aussi la régler par virement Interac à %s.",
     "dues_reminder_already_paid": "Si c'est déjà fait, merci, et ne tiens pas compte de ce rappel.",
     "deletion_notice_intro": "Un mot à propos de ton compte chez les Castellers de Montréal.",
+    "deletion_notice_subject": "Ton compte Amunt est inactif : il sera supprimé le %s",
+    "deletion_notice_dependent_subject": "Le compte de %s est inactif : il sera supprimé le %s",
     "deletion_notice_title": "Ton compte sera supprimé le %s",
     "deletion_notice_text_inactive": "Nous n'avons pas eu de tes nouvelles depuis plus de %d mois. Pour ne pas garder tes renseignements personnels sans raison, nous supprimerons ton compte à cette date.",
     "deletion_notice_nothing": "Si tu ne fais rien, tes renseignements personnels seront effacés pour de bon %d jours plus tard.",

@@ -17,7 +17,7 @@ func TestDeletionNoticeEmail(t *testing.T) {
 	payload := EmailDeletionNoticePayload{Recipient: member, Member: member, DeletionAt: deletionTestDay(t)}
 
 	email := deletionNoticeEmail(payload, 24, 90)
-	if email.Header.Title != "Ton compte sera supprimé le 27-12-2026" {
+	if email.Header.Title != "Ton compte Amunt est inactif : il sera supprimé le 27 décembre" {
 		t.Errorf("Unexpected subject: %q", email.Header.Title)
 	}
 	if email.Top.To != "ramon@example.com" || !strings.Contains(email.Top.Title, "Ramon") {
@@ -45,7 +45,7 @@ func TestDeletionNoticeEmail(t *testing.T) {
 		}
 	}
 	payload.Recipient.Language = "en"
-	if title := deletionNoticeEmail(payload, 24, 90).Header.Title; title != "Your account will be deleted on 27-12-2026" {
+	if title := deletionNoticeEmail(payload, 24, 90).Header.Title; title != "Your Amunt account is inactive: it will be deleted on December 27" {
 		t.Errorf("Unexpected subject in English: %q", title)
 	}
 }
@@ -60,7 +60,7 @@ func TestDeletionNoticeEmailForDependent(t *testing.T) {
 	if email.Top.To != "ramon@example.com" {
 		t.Errorf("Expected the email to go to the parent. Got %q", email.Top.To)
 	}
-	if email.Header.Title != "Le compte de Pol <b> sera supprimé le 27-12-2026" {
+	if email.Header.Title != "Le compte de Pol <b> est inactif : il sera supprimé le 27 décembre" {
 		t.Errorf("Unexpected subject: %q", email.Header.Title)
 	}
 	text := email.MainSections[0].Text
@@ -121,6 +121,37 @@ func TestDeletionDigestEmail(t *testing.T) {
 		payload.Member.Language = language
 		if _, err := deletionDigestEmail(payload).buildEmail(); err != nil {
 			t.Errorf("Cannot build the email in %s: %v", language, err)
+		}
+	}
+}
+
+// The body of the email keeps its own title, with the day in figures.
+func TestDeletionNoticeEmailBodyUnchanged(t *testing.T) {
+	member := model.Member{UUID: "m1", FirstName: "Ramon", Email: "ramon@example.com", Language: "fr"}
+	payload := EmailDeletionNoticePayload{Recipient: member, Member: member, DeletionAt: deletionTestDay(t)}
+	if title := deletionNoticeEmail(payload, 24, 90).MainSections[0].Title; title != "Ton compte sera supprimé le 27-12-2026" {
+		t.Errorf("Unexpected title in the body: %q", title)
+	}
+}
+
+func TestDeletionDayInWords(t *testing.T) {
+	december := deletionTestDay(t)
+	april := time.Date(2027, time.April, 3, 12, 0, 0, 0, montreal(t)).Unix()
+	cases := []struct {
+		day      int64
+		language string
+		expected string
+	}{
+		{december, "fr", "27 décembre"},
+		{december, "en", "December 27"},
+		{december, "cat", "27 de desembre"},
+		{april, "cat", "3 d'abril"},
+		{april, "fr", "3 avril"},
+		{december, "", "27 décembre"},
+	}
+	for _, c := range cases {
+		if got := deletionDayInWords(c.day, c.language); got != c.expected {
+			t.Errorf("%s: expected %q. Got %q", c.language, c.expected, got)
 		}
 	}
 }
