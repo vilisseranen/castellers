@@ -122,6 +122,8 @@
     "dues_reminder_interac": "You can also pay by Interac transfer to %s.",
     "dues_reminder_already_paid": "If you have already paid, thank you, and please ignore this reminder.",
     "deletion_notice_intro": "A word about your account with the Castellers de Montréal.",
+    "deletion_notice_subject": "Your Amunt account is inactive: it will be deleted on %s",
+    "deletion_notice_dependent_subject": "The account of %s is inactive: it will be deleted on %s",
     "deletion_notice_title": "Your account will be deleted on %s",
     "deletion_notice_text_inactive": "We have not heard from you for more than %d months. So that we do not keep your personal information for no reason, we will delete your account on that day.",
     "deletion_notice_nothing": "If you do nothing, your personal information will be erased for good %d days later.",

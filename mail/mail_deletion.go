@@ -36,6 +36,41 @@ func deletionDay(timestamp int64) string {
 	return t.Format("02-01-2006")
 }
 
+var monthNames = map[string][12]string{
+	"fr": {"janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"},
+	"en": {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
+	"ca": {"gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"},
+}
+
+// deletionDayInWords writes a day in words, in Montréal, without the year (the
+// day is always within the next few weeks): "27 décembre", "December 27",
+// "27 de desembre", "3 d'abril".
+func deletionDayInWords(timestamp int64, language string) string {
+	t := time.Unix(timestamp, 0)
+	if location, err := time.LoadLocation("America/Montreal"); err == nil {
+		t = t.In(location)
+	}
+	if language == "cat" {
+		language = "ca"
+	}
+	names, ok := monthNames[language]
+	if !ok {
+		language = "fr"
+		names = monthNames["fr"]
+	}
+	month := names[t.Month()-1]
+	switch language {
+	case "en":
+		return fmt.Sprintf("%s %d", month, t.Day())
+	case "ca":
+		if strings.ContainsRune("aeiouàèéíòóú", []rune(month)[0]) {
+			return fmt.Sprintf("%d d'%s", t.Day(), month)
+		}
+		return fmt.Sprintf("%d de %s", t.Day(), month)
+	}
+	return fmt.Sprintf("%d %s", t.Day(), month)
+}
+
 // months turns a delay in days into months, for the texts: 730 => 24.
 func months(days int) int {
 	return days / 30
@@ -74,7 +109,8 @@ func deletionNoticeEmail(payload EmailDeletionNoticePayload, inactiveMonths, pur
 	if forSelf {
 		reason := fmt.Sprintf(common.Translate("deletion_notice_text_inactive", lang), inactiveMonths)
 		title := fmt.Sprintf(common.Translate("deletion_notice_title", lang), date)
-		email.Header = emailHeader{Title: title}
+		subject := fmt.Sprintf(common.Translate("deletion_notice_subject", lang), deletionDayInWords(payload.DeletionAt, lang))
+		email.Header = emailHeader{Title: subject}
 		email.MainSections = []emailMain{{
 			Title: title,
 			Text:  html.EscapeString(reason + " " + fmt.Sprintf(common.Translate("deletion_notice_nothing", lang), purgeDays)),
@@ -91,7 +127,8 @@ func deletionNoticeEmail(payload EmailDeletionNoticePayload, inactiveMonths, pur
 		name := payload.Member.FirstName
 		title := fmt.Sprintf(common.Translate("deletion_notice_dependent_title", lang), name, date)
 		reason := fmt.Sprintf(common.Translate("deletion_notice_dependent_text", lang), name, inactiveMonths)
-		email.Header = emailHeader{Title: title}
+		subject := fmt.Sprintf(common.Translate("deletion_notice_dependent_subject", lang), name, deletionDayInWords(payload.DeletionAt, lang))
+		email.Header = emailHeader{Title: subject}
 		email.MainSections = []emailMain{
 			{
 				Title: title,

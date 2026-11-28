@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The API version is defined in [`VERSION`](VERSION) and exposed at `GET /api/v1/version`.
 
+## [0.37.1] - 2026-11-28
+
+### Changed
+
+- The subject of the email sent before the automatic deletion of an account now says that the account is inactive, with the day in words: "Ton compte Amunt est inactif : il sera supprimé le 27 décembre" (for a canalla: "Le compte de Pol est inactif : il sera supprimé le 27 décembre"). The body of the email does not change.
+
 ## [0.37.0] - 2026-11-27
 
 Members who have been inactive for too long are deleted automatically, after a notice. Used by UI 1.21.0.

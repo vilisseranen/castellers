@@ -76,6 +76,8 @@
     "modified_event_confirm_unanswered": "Si us plau, indica'ns si hi podràs ser:",
     "music": "Assaig dels músics",
     "deletion_notice_intro": "Unes paraules sobre el teu compte als Castellers de Montréal.",
+    "deletion_notice_subject": "El teu compte d'Amunt és inactiu: se suprimirà el %s",
+    "deletion_notice_dependent_subject": "El compte de %s és inactiu: se suprimirà el %s",
     "deletion_notice_title": "El teu compte se suprimirà el %s",
     "deletion_notice_text_inactive": "Fa més de %d mesos que no en sabem res de tu. Per no conservar les teves dades personals sense motiu, suprimirem el teu compte en aquesta data.",
     "deletion_notice_nothing": "Si no fas res, les teves dades personals s'esborraran definitivament %d dies després.",
