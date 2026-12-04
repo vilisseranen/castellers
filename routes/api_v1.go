@@ -88,6 +88,9 @@ func AttachV1API(r *mux.Router) {
 	s.HandleFunc("/dues/settings", checkTokenType(controller.GetDuesSettings, model.MEMBERSTYPEREGULAR)).Methods("GET")
 	s.HandleFunc("/dues/settings", checkTokenType(controller.SetDuesSettings, model.MEMBERSTYPEADMIN)).Methods("PUT")
 
+	// Reports (admins only)
+	s.HandleFunc("/reports/last-practices", checkTokenType(controller.GetLastPracticesReport, model.MEMBERSTYPEADMIN)).Methods("GET")
+
 	// Deprecated
 	s.HandleFunc("/members/events/{event_uuid:[0-9a-f]+}", checkTokenType(controller.ParticipateEvent, model.MEMBERSTYPEREGULAR, controller.ParticipateEventPermission)).Methods("POST")
 }
