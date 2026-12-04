@@ -90,6 +90,7 @@ func AttachV1API(r *mux.Router) {
 
 	// Reports (admins only)
 	s.HandleFunc("/reports/last-practices", checkTokenType(controller.GetLastPracticesReport, model.MEMBERSTYPEADMIN)).Methods("GET")
+	s.HandleFunc("/reports/data", checkTokenType(controller.GetReportData, model.MEMBERSTYPEADMIN)).Methods("GET")
 
 	// Deprecated
 	s.HandleFunc("/members/events/{event_uuid:[0-9a-f]+}", checkTokenType(controller.ParticipateEvent, model.MEMBERSTYPEREGULAR, controller.ParticipateEventPermission)).Methods("POST")

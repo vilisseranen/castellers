@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The API version is defined in [`VERSION`](VERSION) and exposed at `GET /api/v1/version`.
 
+## [0.39.0] - 2026-12-03
+
+The data for the new reports of the admins. Used by UI 1.23.0.
+
+### Added
+
+- `GET /reports/data?from=&to=` (admins only, Unix seconds, `to` excluded; by default everything up to a year from now): the events of the period without deleted and cancelled ones, the answers and presences at those events, every member (former ones included, with type, status, creation date, musician and shirt, but no contact information), and every dues collection with the state of each member. The reports are computed from it by the UI.
+
 ## [0.38.0] - 2026-12-03
 
 A first report for the admins. Used by UI 1.22.0.

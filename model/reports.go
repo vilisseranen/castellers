@@ -174,3 +174,127 @@ func eventMembersWith(ctx context.Context, eventUUID, column string) ([]string, 
 	}
 	return uuids, rows.Err()
 }
+
+// ReportEvent is an event in the raw data of the reports.
+type ReportEvent struct {
+	UUID         string `json:"uuid"`
+	Name         string `json:"name"`
+	StartDate    uint   `json:"startDate"`
+	Type         string `json:"type"`
+	LocationName string `json:"locationName"`
+}
+
+// ReportParticipation is the answer and the presence of a member at an event.
+type ReportParticipation struct {
+	EventUUID  string `json:"eventUuid"`
+	MemberUUID string `json:"memberUuid"`
+	Answer     string `json:"answer"`
+	Presence   string `json:"presence"`
+}
+
+// ReportDataMember is a member in the raw data of the reports: only what the
+// reports need, no contact information.
+type ReportDataMember struct {
+	UUID       string `json:"uuid"`
+	FirstName  string `json:"firstName"`
+	LastName   string `json:"lastName"`
+	Type       string `json:"type"`
+	Status     string `json:"status"`
+	CreatedAt  int64  `json:"createdAt"`
+	Musician   int    `json:"musician"`
+	ShirtSize  int    `json:"shirtSize"`
+	ShirtSince string `json:"shirtSince"`
+}
+
+// ReportData is everything the reports are computed from, for a period.
+type ReportData struct {
+	From           int64                 `json:"from"`
+	To             int64                 `json:"to"`
+	Events         []ReportEvent         `json:"events"`
+	Participation  []ReportParticipation `json:"participation"`
+	Members        []ReportDataMember    `json:"members"`
+	DuesCollection []DuesCollection      `json:"duesCollections"`
+	DuesStates     []DuesState           `json:"duesStates"`
+}
+
+// GetReportData returns the events that started in [from, to) (Unix seconds),
+// without deleted and cancelled ones, the answers and presences at those
+// events, every member (former ones included) and all the dues collections
+// with the state of each member. The reports are computed from it.
+func GetReportData(ctx context.Context, from, to int64) (ReportData, error) {
+	ctx, span := tracer.Start(ctx, "GetReportData")
+	defer span.End()
+
+	data := ReportData{From: from, To: to, Events: []ReportEvent{}, Participation: []ReportParticipation{}, Members: []ReportDataMember{}}
+
+	rows, err := db.QueryContext(ctx, fmt.Sprintf(
+		"SELECT uuid, name, startDate, type, COALESCE(locationName, '') FROM %s WHERE deleted = 0 AND cancelled = 0 AND startDate >= ? AND startDate < ? ORDER BY startDate ASC",
+		EVENTS_TABLE), from, to)
+	if err != nil {
+		return data, err
+	}
+	for rows.Next() {
+		var e ReportEvent
+		if err := rows.Scan(&e.UUID, &e.Name, &e.StartDate, &e.Type, &e.LocationName); err != nil {
+			rows.Close()
+			return data, err
+		}
+		data.Events = append(data.Events, e)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return data, err
+	}
+	rows.Close()
+
+	rows, err = db.QueryContext(ctx, fmt.Sprintf(
+		"SELECT p.event_uuid, p.member_uuid, COALESCE(p.answer, ''), COALESCE(p.presence, '') FROM %s p "+
+			"JOIN %s e ON e.uuid = p.event_uuid "+
+			"WHERE e.deleted = 0 AND e.cancelled = 0 AND e.startDate >= ? AND e.startDate < ?",
+		PARTICIPATION_TABLE, EVENTS_TABLE), from, to)
+	if err != nil {
+		return data, err
+	}
+	for rows.Next() {
+		var p ReportParticipation
+		if err := rows.Scan(&p.EventUUID, &p.MemberUUID, &p.Answer, &p.Presence); err != nil {
+			rows.Close()
+			return data, err
+		}
+		data.Participation = append(data.Participation, p)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return data, err
+	}
+	rows.Close()
+
+	m := Member{}
+	members, err := m.GetAll(ctx, []string{
+		MEMBERSSTATUSCREATED, MEMBERSSTATUSACTIVATED, MEMBERSSTATUSPAUSED,
+		MEMBERSSTATUSDELETED, MEMBERSSTATUSPURGED}, []string{})
+	if err != nil {
+		return data, err
+	}
+	for _, member := range members {
+		data.Members = append(data.Members, ReportDataMember{
+			UUID:       member.UUID,
+			FirstName:  member.FirstName,
+			LastName:   member.LastName,
+			Type:       member.Type,
+			Status:     member.Status,
+			CreatedAt:  member.CreatedAt,
+			Musician:   member.Musician,
+			ShirtSize:  member.ShirtSize,
+			ShirtSince: member.ShirtSince,
+		})
+	}
+
+	if data.DuesCollection, err = GetDuesCollections(ctx, 0); err != nil {
+		return data, err
+	}
+	if data.DuesStates, err = GetDuesStates(ctx, 0, ""); err != nil {
+		return data, err
+	}
+	return data, nil
+}
