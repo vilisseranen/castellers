@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The API version is defined in [`VERSION`](VERSION) and exposed at `GET /api/v1/version`.
 
+## [0.38.0] - 2026-12-03
+
+A first report for the admins. Used by UI 1.22.0.
+
+### Added
+
+- `GET /reports/last-practices` (admins only): for every year (Montreal time) with a practice that already took place, who came to the last practice of that year. Deleted and cancelled events are skipped, as well as presentations, social events and rehearsals of the musicians. When nobody was marked present at that practice, the members who answered "yes" are listed instead, assumed to have come: `source` says which (`presence`, `answers`, or `none` when nothing was recorded). Former members are listed too; a purged member has no name left. Years are sorted from the most recent.
+
 ## [0.37.1] - 2026-11-28
 
 ### Changed
