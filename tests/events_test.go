@@ -632,3 +632,50 @@ func TestUpdateEventNotification(t *testing.T) {
 		t.Errorf("Expected no notification for a past event. Got %d", count)
 	}
 }
+
+// Creating an event only tells the members when the admin asks for it:
+// ?notify=true. Without it, or with anything else, no email is queued.
+func TestCreateEventNotification(t *testing.T) {
+	h.clearTables()
+	accessToken := h.addAnAdmin()
+	start := futureEventStart()
+
+	db, err := sql.Open("sqlite3", testDbName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	notifications := func() int {
+		var count int
+		if err := db.QueryRow("SELECT COUNT(*) FROM notifications WHERE notificationType = ?", model.TypeEventCreated).Scan(&count); err != nil {
+			t.Fatal(err)
+		}
+		return count
+	}
+	create := func(query string, startDate int) {
+		payload := []byte(fmt.Sprintf(`{"name":"pràctica","startDate":%d, "endDate":%d, "type":"practice"}`, startDate, startDate+7200))
+		req, _ := http.NewRequest("POST", "/api/v1/events"+query, bytes.NewBuffer(payload))
+		req.Header.Add("Authorization", "Bearer "+accessToken)
+		if err := h.checkResponseCode(http.StatusCreated, h.executeRequest(req).Code); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	create("", start)
+	if count := notifications(); count != 0 {
+		t.Errorf("Expected no notification by default. Got %d", count)
+	}
+	create("?notify=false", start)
+	if count := notifications(); count != 0 {
+		t.Errorf("Expected no notification with notify=false. Got %d", count)
+	}
+	create("?notify=true", start)
+	if count := notifications(); count != 1 {
+		t.Errorf("Expected 1 notification with notify=true. Got %d", count)
+	}
+	// A past event never sends one, even when asked.
+	create("?notify=true", 1528048800)
+	if count := notifications(); count != 1 {
+		t.Errorf("Expected no notification for a past event. Got %d", count)
+	}
+}

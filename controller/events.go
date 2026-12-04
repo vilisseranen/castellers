@@ -272,8 +272,12 @@ func CreateEvent(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Send notification
-	if event.StartDate > uint(time.Now().Unix()) { // Do not send emails for events in the past
+	// Send notification. Unlike an update or a deletion, a new event is only
+	// announced to the members when the admin asks for it: ?notify=true.
+	// Anything else, or nothing, creates the event without an email.
+	if r.FormValue("notify") != "true" {
+		common.Debug("Event %s created without notification", events[0].UUID)
+	} else if event.StartDate > uint(time.Now().Unix()) { // Do not send emails for events in the past
 
 		// Encode payload
 		event.UUID = events[0].UUID
