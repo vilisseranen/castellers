@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The API version is defined in [`VERSION`](VERSION) and exposed at `GET /api/v1/version`.
 
+## [0.40.0] - 2026-12-04
+
+Creating an event no longer emails the members by default. Used by UI 1.26.0.
+
+### Changed
+
+- `POST /events` only queues the "new event" email when asked: `?notify=true`. Without it, or with any other value, the event is created silently. Events in the past still never send one.
+
 ## [0.39.0] - 2026-12-03
 
 The data for the new reports of the admins. Used by UI 1.23.0.
