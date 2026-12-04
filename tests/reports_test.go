@@ -20,7 +20,7 @@ func (test *TestHelper) addTypedEvent(uuid, name, eventType string, startDate, c
 	tFatal(err)
 }
 
-func (test *TestHelper) addParticipation(eventUUID, memberUUID, answer, presence string) {
+func (test *TestHelper) addReportParticipation(eventUUID, memberUUID, answer, presence string) {
 	db, err := sql.Open("sqlite3", testDbName)
 	if err != nil {
 		tFatal(err)
@@ -40,10 +40,10 @@ func TestLastPracticesReport(t *testing.T) {
 	// 2024: the last practice has confirmed presences.
 	h.addTypedEvent("a2024001", "Assaig de novembre", "practice", 1731283200, 0)
 	h.addTypedEvent("a2024002", "Darrer assaig 2024", "practice", 1734307200, 0)
-	h.addParticipation("a2024001", "cafecafe", "yes", "yes")
-	h.addParticipation("a2024002", "deadbeef", "yes", "yes")
-	h.addParticipation("a2024002", "cafecafe", "yes", "") // said yes, did not come
-	h.addParticipation("a2024002", "deadfeed", "", "yes") // came without answering
+	h.addReportParticipation("a2024001", "cafecafe", "yes", "yes")
+	h.addReportParticipation("a2024002", "deadbeef", "yes", "yes")
+	h.addReportParticipation("a2024002", "cafecafe", "yes", "") // said yes, did not come
+	h.addReportParticipation("a2024002", "deadfeed", "", "yes") // came without answering
 
 	// 2025: an earlier practice with presences, then the last one (Dec 31 at
 	// 22:00 in Montreal, already 2026 in UTC) with answers only. A later
@@ -52,10 +52,10 @@ func TestLastPracticesReport(t *testing.T) {
 	h.addTypedEvent("a2025002", "Actuació", "presentation", 1766275200, 0)
 	h.addTypedEvent("a2025003", "Assaig anul·lat", "practice", 1766361600, 1)
 	h.addTypedEvent("a2025004", "Darrer assaig 2025", "practice", 1767236400, 0)
-	h.addParticipation("a2025001", "deadfeed", "yes", "yes")
-	h.addParticipation("a2025004", "deadbeef", "yes", "")
-	h.addParticipation("a2025004", "cafecafe", "yes", "")
-	h.addParticipation("a2025004", "deadfeed", "no", "")
+	h.addReportParticipation("a2025001", "deadfeed", "yes", "yes")
+	h.addReportParticipation("a2025004", "deadbeef", "yes", "")
+	h.addReportParticipation("a2025004", "cafecafe", "yes", "")
+	h.addReportParticipation("a2025004", "deadfeed", "no", "")
 
 	// A practice in the future is not part of the report.
 	h.addTypedEvent("a2099001", "Futur", "practice", 4102444800, 0)
