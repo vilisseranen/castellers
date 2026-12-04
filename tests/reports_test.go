@@ -129,3 +129,55 @@ func TestLastPracticesReportAdminsOnly(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestReportData(t *testing.T) {
+	h.clearTables()
+	adminToken := h.addAnAdmin()
+	h.addAMember()
+
+	h.addTypedEvent("b0000001", "Assaig TOHU", "practice", 1734307200, 0)
+	h.addTypedEvent("b0000002", "Actuació", "presentation", 1734393600, 0)
+	h.addTypedEvent("b0000003", "Anul·lat", "practice", 1734480000, 1)
+	h.addTypedEvent("b0000004", "Massa tard", "practice", 1767236400, 0)
+	h.addReportParticipation("b0000001", "deadbeef", "yes", "yes")
+	h.addReportParticipation("b0000002", "deadfeed", "yes", "")
+	h.addReportParticipation("b0000003", "deadbeef", "yes", "")
+
+	req, _ := http.NewRequest("GET", "/api/v1/reports/data?from=1730000000&to=1760000000", nil)
+	req.Header.Add("Authorization", "Bearer "+adminToken)
+	response := h.executeRequest(req)
+	if err := h.checkResponseCode(http.StatusOK, response.Code); err != nil {
+		t.Fatal(err)
+	}
+	var data model.ReportData
+	if err := json.Unmarshal(response.Body.Bytes(), &data); err != nil {
+		t.Fatal(err)
+	}
+	if len(data.Events) != 2 || data.Events[0].UUID != "b0000001" || data.Events[1].UUID != "b0000002" {
+		t.Errorf("Expected the 2 events of the period that are not cancelled, got %v", data.Events)
+	}
+	if len(data.Participation) != 2 {
+		t.Errorf("Expected 2 participations, got %v", data.Participation)
+	}
+	if len(data.Members) != 2 {
+		t.Errorf("Expected 2 members, got %v", data.Members)
+	}
+
+	req, _ = http.NewRequest("GET", "/api/v1/reports/data?from=10&to=5", nil)
+	req.Header.Add("Authorization", "Bearer "+adminToken)
+	response = h.executeRequest(req)
+	if err := h.checkResponseCode(http.StatusBadRequest, response.Code); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestReportDataAdminsOnly(t *testing.T) {
+	h.clearTables()
+	memberToken := h.addAMember()
+	req, _ := http.NewRequest("GET", "/api/v1/reports/data", nil)
+	req.Header.Add("Authorization", "Bearer "+memberToken)
+	response := h.executeRequest(req)
+	if err := h.checkResponseCode(http.StatusUnauthorized, response.Code); err != nil {
+		t.Error(err)
+	}
+}
