@@ -143,5 +143,12 @@
     "deletion_digest_purges_text": "These people were deleted. Their personal information will be erased for good on the day given. Until then, you can still restore them.",
     "deletion_digest_action_title": "Keep or restore somebody",
     "deletion_digest_action_text": "Everything is done from the list of members, in one click.",
-    "deletion_digest_action_button": "See the list"
+    "deletion_digest_action_button": "See the list",
+    "participation_changed_subject": "Change of answer: %s, %s",
+    "participation_changed_intro": "The list of the inscriptions was already sent, but an answer just changed.",
+    "participation_changed_by": "Changed by %s.",
+    "participation_changed_maybe": "Maybe",
+    "participation_changed_action_title": "See the inscriptions",
+    "participation_changed_action_text": "The up-to-date list is in Amunt.",
+    "participation_changed_action_button": "See the event"
 }

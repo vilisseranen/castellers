@@ -317,6 +317,8 @@ func EditMember(w http.ResponseWriter, r *http.Request) {
 			m.Extra = existingMember.Extra
 			// Only admins say who is a musician.
 			m.Musician = existingMember.Musician
+			// Only admins say who leads the musicians.
+			m.MusicLead = existingMember.MusicLead
 			// Only admins note who has a shirt.
 			m.ShirtSize = existingMember.ShirtSize
 			m.ShirtSince = existingMember.ShirtSince

@@ -200,16 +200,14 @@ func checkAndSendNotification() {
 					participantsForEmail = append(participantsForEmail, member)
 				}
 			}
-			// Send email to all admins
-			for _, member := range members {
-				if member.Type == model.MEMBERSTYPEADMIN && member.Subscribed == 1 { // Send the email
-					// get eventDate as a string
-					payload := mail.EmailSummaryPayload{Member: member, Event: event, Participants: participantsForEmail}
-					if err := mail.SendSummaryEmail(ctx, payload); err != nil {
-						common.Error("%v\n", err)
-						failures += 1
-						continue
-					}
+			// Send the email to the admins and, for a rehearsal of the musicians,
+			// to the leaders of the musicians.
+			for _, member := range SummaryRecipients(event, members) {
+				payload := mail.EmailSummaryPayload{Member: member, Event: event, Participants: participantsForEmail}
+				if err := mail.SendSummaryEmail(ctx, payload); err != nil {
+					common.Error("%v\n", err)
+					failures += 1
+					continue
 				}
 			}
 			if failures == 0 {
@@ -298,6 +296,8 @@ func checkAndSendNotification() {
 				notification.Delivered = model.NotificationDeliveryPartialFailure
 			}
 			notification.UpdateNotificationStatus(ctx)
+		case model.TypeParticipationChanged:
+			deliverParticipationChangedNotification(ctx, &notification)
 		case model.TypeEventCancelled, model.TypeEventRestored:
 			deliverEventCancellationNotification(ctx, &notification)
 		case model.TypeEventModified:

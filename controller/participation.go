@@ -112,11 +112,19 @@ func ParticipateEvent(w http.ResponseWriter, r *http.Request) {
 	p.EventUUID = eventUUID
 	p.MemberUUID = memberUUID
 
+	// The answer before the change: once the list of the participants is sent,
+	// the admins are told about every change.
+	previous := model.Participation{EventUUID: eventUUID, MemberUUID: memberUUID}
+	if err := previous.GetParticipation(ctx); err != nil && err != sql.ErrNoRows {
+		common.Warn("Error getting the previous participation: %s", err.Error())
+	}
+
 	if err := p.Participate(ctx); err != nil {
 		common.Warn("Error participating event: %s", err.Error())
 		RespondWithError(w, http.StatusInternalServerError, ERRORPARTICIPATEEVENT)
 		return
 	}
+	queueParticipationChange(ctx, event, memberUUID, tokenAuth.UserId, previous.Answer, p.Answer)
 	// Reward members who confirm a participation themselves (or a parent doing
 	// it for a dependent) with the Amunt badge. Best-effort and idempotent.
 	if awardEligible {

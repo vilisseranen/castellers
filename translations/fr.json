@@ -143,5 +143,12 @@
     "deletion_digest_purges_text": "Ces personnes ont été supprimées. Leurs renseignements personnels seront effacés pour de bon à la date indiquée. D'ici là, tu peux encore les rétablir.",
     "deletion_digest_action_title": "Garder ou rétablir quelqu'un",
     "deletion_digest_action_text": "Tout se fait depuis la liste des membres, en un clic.",
-    "deletion_digest_action_button": "Voir la liste"
+    "deletion_digest_action_button": "Voir la liste",
+    "participation_changed_subject": "Changement d'inscription : %s, %s",
+    "participation_changed_intro": "La liste des inscriptions a déjà été envoyée, mais une réponse vient de changer.",
+    "participation_changed_by": "Changé par %s.",
+    "participation_changed_maybe": "Peut-être",
+    "participation_changed_action_title": "Voir les inscriptions",
+    "participation_changed_action_text": "La liste à jour est dans Amunt.",
+    "participation_changed_action_button": "Voir l'évènement"
 }

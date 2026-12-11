@@ -97,5 +97,12 @@
     "deletion_digest_purges_text": "Aquestes persones han estat suprimides. Les seves dades personals s'esborraran definitivament en la data indicada. Fins aleshores, encara les pots restablir.",
     "deletion_digest_action_title": "Conservar o restablir algú",
     "deletion_digest_action_text": "Tot es fa des de la llista de membres, amb un clic.",
-    "deletion_digest_action_button": "Veure la llista"
+    "deletion_digest_action_button": "Veure la llista",
+    "participation_changed_subject": "Canvi d'inscripció: %s, %s",
+    "participation_changed_intro": "La llista d'inscripcions ja s'ha enviat, però una resposta acaba de canviar.",
+    "participation_changed_by": "Canviat per %s.",
+    "participation_changed_maybe": "Potser",
+    "participation_changed_action_title": "Veure les inscripcions",
+    "participation_changed_action_text": "La llista actualitzada és a Amunt.",
+    "participation_changed_action_button": "Veure l'esdeveniment"
 }

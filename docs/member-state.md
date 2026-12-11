@@ -292,7 +292,10 @@ summary, `active` becomes `active` and musician.
 ### Note on the day-before summary email
 
 The summary email is **sent to** every subscribed admin (regardless of
-status, as long as the row is not `deleted` or `purged`). It **lists in
+status, as long as the row is not `deleted` or `purged`) and, for a
+rehearsal of the musicians, to every subscribed leader of the musicians
+(`music_lead` flag, see `SummaryRecipients` in
+`controller/participation_changes.go`). It **lists in
 its body** only members who are either `active` **or** who have given a
 participation answer (`Participation != ""`, meaning they answered
 `yes`, `no` or `maybe`).
@@ -322,3 +325,15 @@ iteration. The intent is to keep the body actionable: long-paused
 members who never answered, and guests/canallas who were never invited
 to RSVP, are omitted; but anyone who explicitly replied — even with
 "no" or "maybe" — remains visible.
+
+### Note on the changes of answer after the summary
+
+Once the summary of an event was sent (a `summaryEvent` notification
+delivered, partly delivered or being delivered), every change of answer
+to that event, until its end, queues a `participationChanged`
+notification, sent at the next run of the scheduler (10 s). It goes to
+the subscribed admins and, when the member is a musician or the event a
+rehearsal of the musicians, to the subscribed leaders of the musicians,
+except the author of the change (see `ParticipationChangeRecipients`).
+Nothing is sent for a cancelled or deleted event. Presences marked by
+the admins are not changes of answer.
