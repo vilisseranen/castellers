@@ -53,6 +53,11 @@ type Member struct {
 	// does not depend on the type: a casteller can be a musician too. Only
 	// admins can change it.
 	Musician int `json:"musician"`
+	// MusicLead is 1 when the member leads the musicians of the colla: they
+	// receive the list of the participants to the rehearsals of the
+	// musicians, and are told when a musician changes their answer after
+	// that list was sent. There can be several. Only admins can change it.
+	MusicLead int `json:"musicLead"`
 	// ShirtSize is the size of the shirt of the colla the member has: an even
 	// number from MINSHIRTSIZE to MAXSHIRTSIZE, or 0 when it is not known or
 	// they have no shirt. ShirtSince is the day they got it (YYYY-MM-DD), or
@@ -108,7 +113,7 @@ func (m *Member) CreateMember(ctx context.Context) error {
 		return err
 	}
 	stmt, err := tx.PrepareContext(ctx, fmt.Sprintf(
-		"INSERT INTO %s (uuid, firstName, lastName, height, weight, roles, extra, type, email, contact, language, musician, shirt_size, shirt_since, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		"INSERT INTO %s (uuid, firstName, lastName, height, weight, roles, extra, type, email, contact, language, musician, music_lead, shirt_size, shirt_since, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		MEMBERSTABLE))
 	if err != nil {
 		tx.Rollback()
@@ -131,6 +136,7 @@ func (m *Member) CreateMember(ctx context.Context) error {
 		common.Encrypt(m.Contact),
 		stringOrNull(m.Language),
 		musicianFlag(m.Musician),
+		musicianFlag(m.MusicLead),
 		intOrNull(m.ShirtSize),
 		stringOrNull(m.ShirtSince),
 		createdAt)
@@ -155,7 +161,7 @@ func (m *Member) EditMember(ctx context.Context) error {
 		return err
 	}
 	stmt, err := tx.PrepareContext(ctx, fmt.Sprintf(
-		"UPDATE %s SET firstName=?, lastName=?, height=?, weight=?, roles=?, extra=?, type=?, email=?, contact=?, language=?, subscribed=?, musician=?, shirt_size=?, shirt_since=? WHERE uuid=?",
+		"UPDATE %s SET firstName=?, lastName=?, height=?, weight=?, roles=?, extra=?, type=?, email=?, contact=?, language=?, subscribed=?, musician=?, music_lead=?, shirt_size=?, shirt_since=? WHERE uuid=?",
 		MEMBERSTABLE))
 	if err != nil {
 		tx.Rollback()
@@ -176,6 +182,7 @@ func (m *Member) EditMember(ctx context.Context) error {
 		m.Language,
 		m.Subscribed,
 		musicianFlag(m.Musician),
+		musicianFlag(m.MusicLead),
 		intOrNull(m.ShirtSize),
 		stringOrNull(m.ShirtSince),
 		stringOrNull(m.UUID))
@@ -196,7 +203,7 @@ func (m *Member) Get(ctx context.Context) error {
 	ctx, span := tracer.Start(ctx, "Member.Get")
 	defer span.End()
 	stmt, err := db.PrepareContext(ctx, fmt.Sprintf(
-		"SELECT firstName, lastName, height, weight, roles, extra, type, email, contact, status, subscribed, language, musician, shirt_size, shirt_since FROM %s WHERE uuid= ? AND status NOT IN (?, ?)",
+		"SELECT firstName, lastName, height, weight, roles, extra, type, email, contact, status, subscribed, language, musician, music_lead, shirt_size, shirt_since FROM %s WHERE uuid= ? AND status NOT IN (?, ?)",
 		MEMBERSTABLE))
 	if err != nil {
 		common.Fatal(err.Error())
@@ -205,7 +212,7 @@ func (m *Member) Get(ctx context.Context) error {
 	var rolesAsString string
 	var shirtSize sql.NullInt64
 	var shirtSince sql.NullString
-	err = stmt.QueryRowContext(ctx, m.UUID, MEMBERSSTATUSDELETED, MEMBERSSTATUSPURGED).Scan(&m.FirstName, &m.LastName, &m.Height, &m.Weight, &rolesAsString, &m.Extra, &m.Type, &m.Email, &m.Contact, &m.Status, &m.Subscribed, &m.Language, &m.Musician, &shirtSize, &shirtSince)
+	err = stmt.QueryRowContext(ctx, m.UUID, MEMBERSSTATUSDELETED, MEMBERSSTATUSPURGED).Scan(&m.FirstName, &m.LastName, &m.Height, &m.Weight, &rolesAsString, &m.Extra, &m.Type, &m.Email, &m.Contact, &m.Status, &m.Subscribed, &m.Language, &m.Musician, &m.MusicLead, &shirtSize, &shirtSince)
 	if err == nil {
 		m.ShirtSize = int(shirtSize.Int64)
 		m.ShirtSince = nullToEmptyString(shirtSince)
@@ -230,7 +237,7 @@ func (m *Member) GetAll(ctx context.Context, memberStatusList, memberTypeList []
 	ctx, span := tracer.Start(ctx, "Member.GetAll")
 	defer span.End()
 	queryString := []string{fmt.Sprintf(
-		"SELECT uuid, firstName, lastName, height, weight, roles, extra, type, email, contact, status, subscribed, language, musician, shirt_size, shirt_since, created_at, deleted_at, deletion_notice_at FROM %s",
+		"SELECT uuid, firstName, lastName, height, weight, roles, extra, type, email, contact, status, subscribed, language, musician, music_lead, shirt_size, shirt_since, created_at, deleted_at, deletion_notice_at FROM %s",
 		MEMBERSTABLE)}
 	filters := []string{}
 	statusFilters := []string{}
@@ -286,7 +293,7 @@ func (m *Member) GetAll(ctx context.Context, memberStatusList, memberTypeList []
 		var shirtSize sql.NullInt64
 		var shirtSince sql.NullString
 		var deletedAt, deletionNoticeAt sql.NullInt64
-		if err = rows.Scan(&m.UUID, &m.FirstName, &m.LastName, &m.Height, &m.Weight, &rolesAsString, &m.Extra, &m.Type, &m.Email, &m.Contact, &m.Status, &m.Subscribed, &m.Language, &m.Musician, &shirtSize, &shirtSince, &m.CreatedAt, &deletedAt, &deletionNoticeAt); err != nil {
+		if err = rows.Scan(&m.UUID, &m.FirstName, &m.LastName, &m.Height, &m.Weight, &rolesAsString, &m.Extra, &m.Type, &m.Email, &m.Contact, &m.Status, &m.Subscribed, &m.Language, &m.Musician, &m.MusicLead, &shirtSize, &shirtSince, &m.CreatedAt, &deletedAt, &deletionNoticeAt); err != nil {
 			return nil, err
 		}
 		if m.Status == MEMBERSSTATUSPURGED {
@@ -437,7 +444,7 @@ func (m *Member) PurgeMember(ctx context.Context) (bool, error) {
 	defer tx.Rollback()
 
 	result, err := tx.ExecContext(ctx, fmt.Sprintf(
-		"UPDATE %s SET firstName=?, lastName=?, height=?, weight=?, roles=?, extra=?, email=?, contact=?, subscribed=0, musician=0, shirt_size=NULL, shirt_since=NULL, status=? WHERE uuid=? AND status=?",
+		"UPDATE %s SET firstName=?, lastName=?, height=?, weight=?, roles=?, extra=?, email=?, contact=?, subscribed=0, musician=0, music_lead=0, shirt_size=NULL, shirt_since=NULL, status=? WHERE uuid=? AND status=?",
 		MEMBERSTABLE),
 		common.Encrypt(""),
 		common.Encrypt(""),
@@ -877,7 +884,8 @@ func (m *Member) RemoveDependent(ctx context.Context, dependent *Member) error {
 	return err
 }
 
-// musicianFlag keeps the musician column to 0 or 1, whatever was sent.
+// musicianFlag keeps a flag column (musician, music_lead) to 0 or 1, whatever
+// was sent.
 func musicianFlag(musician int) int {
 	if musician != 0 {
 		return 1

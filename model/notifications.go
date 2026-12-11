@@ -23,6 +23,7 @@ const TypeEventModified = "eventModified"
 const TypeEventCreated = "eventCreated"
 const TypeManualEventReminder = "manualEventReminder"
 const TypeBadgeAwarded = "badgeAwarded"
+const TypeParticipationChanged = "participationChanged"
 
 // MemberRegistrationPayload is stored on memberRegistration notifications.
 // It only holds UUIDs: the members are loaded when the email is sent, so no
@@ -51,6 +52,33 @@ func NewMemberRegistrationNotification(memberUUID, authorUUID string) (Notificat
 type BadgeAwardedPayload struct {
 	BadgeCode   string   `json:"badgeCode"`
 	MemberUUIDs []string `json:"memberUuids"`
+}
+
+// ParticipationChangedPayload is stored on participationChanged notifications:
+// a member changed their answer to an event after the list of the
+// participants was sent. Like the other payloads, it only holds UUIDs and
+// answers, no personal data.
+type ParticipationChangedPayload struct {
+	EventUUID  string `json:"eventUuid"`
+	MemberUUID string `json:"memberUuid"`
+	AuthorUUID string `json:"authorUuid"`
+	Before     string `json:"before"`
+	After      string `json:"after"`
+}
+
+// NewParticipationChangedNotification returns a notification, ready to be
+// created and sent at once, about a change of answer.
+func NewParticipationChangedNotification(payload ParticipationChangedPayload) (Notification, error) {
+	content, err := json.Marshal(payload)
+	if err != nil {
+		return Notification{}, err
+	}
+	return Notification{
+		NotificationType: TypeParticipationChanged,
+		ObjectUUID:       payload.EventUUID,
+		SendDate:         int(time.Now().Unix()),
+		Payload:          content,
+	}, nil
 }
 
 const ManualReminderAudienceDefault = "default"
@@ -167,4 +195,22 @@ func (n *Notification) UpdateNotificationStatus(ctx context.Context) error {
 		return err
 	}
 	return err
+}
+
+// SummarySent tells whether the list of the participants to an event was
+// sent to the admins, or is being sent.
+func SummarySent(ctx context.Context, eventUUID string) (bool, error) {
+	ctx, span := tracer.Start(ctx, "SummarySent")
+	defer span.End()
+
+	count := 0
+	err := db.QueryRowContext(ctx, fmt.Sprintf(
+		"SELECT COUNT(*) FROM %s WHERE notificationType = ? AND objectUUID = ? AND delivered IN (?, ?, ?)",
+		notificationsTable),
+		TypeSummaryEvent, eventUUID,
+		NotificationDeliverySuccess, NotificationDeliveryPartialFailure, NotificationDeliveryInProgress).Scan(&count)
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }

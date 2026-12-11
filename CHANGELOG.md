@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The API version is defined in [`VERSION`](VERSION) and exposed at `GET /api/v1/version`.
 
+## [0.41.0] - 2026-12-11
+
+Leaders of the musicians, and the admins told when an answer changes after the list of the participants was sent. Used by UI 1.28.0.
+
+### Added
+
+- Members have `musicLead` (0 or 1): the member leads the musicians. There can be several. Only admins can change it; a member updating their own profile keeps the value they have. It is reset when the member is purged.
+- The list of the participants to a rehearsal of the musicians (`music`), sent before the event, also goes to the leaders of the musicians subscribed to the emails. Nothing changes for the other events.
+- Once that list was sent for an event, whatever its type, every change of answer to it, until the end of the event, is emailed at once (within 10 s) to the admins subscribed to the emails and, when the member is a musician or the event a rehearsal of the musicians, to the leaders of the musicians: who, the answer before and after, who made the change when it was someone else, and how many are now expected. The author of the change is not told. Nothing is sent for a cancelled event, nor when the same answer is given again.
+
 ## [0.40.0] - 2026-12-04
 
 Creating an event no longer emails the members by default. Used by UI 1.26.0.
