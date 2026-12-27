@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The API version is defined in [`VERSION`](VERSION) and exposed at `GET /api/v1/version`.
 
+## [0.41.1] - 2026-12-26
+
+### Fixed
+
+- Emails in Catalan: the Cercle culturel catalan is called by its Catalan name, "Casal català".
+
 ## [0.41.0] - 2026-12-11
 
 Leaders of the musicians, and the admins told when an answer changes after the list of the participants was sent. Used by UI 1.28.0.
